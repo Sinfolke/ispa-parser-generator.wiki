@@ -1,6 +1,6 @@
-A production may be either token or rule. Tokens are created during lexing phase and are independent parts of your grammar that the parser later distinguish. Rules consists of tokens. This means everything located in rule except reference to another rule must be token. So even if you place string, character sequence into rule it will be automatically changed to tokens. 
+You can declare either token or rule. Tokens are created during lexing phase and are independent parts of your grammar that the parser later distinguish. Rules consists of tokens. This means everything located in rule except reference to another rule must be token. So even if you place string, character sequence or else into rule it will be automatically changed to tokens. 
 
-### Production declaration
+### Rule/token declaration
 ```
 NAMESPACE: 
    'namespace'
