@@ -29,7 +29,9 @@ NUMBER:
 Now there are two `@`s. Each one captures a piece, and the `@{decimal, floating}` block gives the captures **names**, in the order the `@`s appear. So `decimal` holds the digits before the dot, and `floating` holds the digits after it (the optional part).
 
 These names end up as the field names of the AST node ISPA generates for the token, so they're worth choosing well.
-> ℹ️ @a annotation means to capture next node into ast node a. It is not controlled by later data block. @ a will use the later data block. SPACE MATTERS
+
+<!-- TODO(author): confirm that names map to @s in order of appearance. -->
+
 ## Step 3: a rule
 
 Lowercase names are **rules**. They build structure out of tokens (and other rules).
