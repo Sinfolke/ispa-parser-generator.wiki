@@ -45,7 +45,7 @@ int main() {
 Create `CMakeLists.txt`:
 
 ```cmake
-cmake_minimum_required(VERSION 5.0)
+cmake_minimum_required(VERSION 3.20)
 project(demo LANGUAGES CXX)
 include("$ENV{ISPA_TARGETS_CMAKE}")
 add_executable(demo main.cpp generated/Parser.cpp)
