@@ -20,8 +20,8 @@ expr: @ NUMBER {@};
 | Area | Status |
 |---|---|
 | C++17 and Python output | Both implemented; Python generation uses LL |
-| LL parser and tagged-DFA lexer | Used by the project's bootstrapped grammars; still under active testing |
-| LR and LALR plugins | Experimental recognition and basic AST captures; see [[Algorithms and Limitations]] |
+| LL parser and tagged-DFA lexer | Production target; actively growing, with further work and testing ongoing |
+| LR and LALR plugins | Less capable than LL for now; experimental recognition and basic AST captures |
 | LR(*) | Advertises a plugin interface but rejects builds as unsupported |
 | Recovery | LL supports automatic and grammar-directed recovery, with limits |
 | External parsers and modules | Implemented for LL; see [[Modules and External Parsers]] |

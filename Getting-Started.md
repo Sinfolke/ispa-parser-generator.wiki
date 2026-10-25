@@ -1,46 +1,74 @@
 # Getting Started
 
-Let's get a parser running. 🙂
+This walkthrough starts with an installed release. You do not need a source checkout to generate or build a parser. 🙂
 
-## Install a release
+## Install ISPA and its standard library
 
-The release installers install for the current user. On Linux or macOS:
-
-```sh
-curl -fsSL https://raw.githubusercontent.com/Sinfolke/ispa-parser-generator/main/scripts/install.sh | sh
-ispa --help
-```
-
-On Windows PowerShell:
-
-```powershell
-irm https://raw.githubusercontent.com/Sinfolke/ispa-parser-generator/main/scripts/install.ps1 | iex
-ispa --help
-```
-
-The published archive must exist for your platform. The installers also provide `ispa-pkg` and `ispadbg`; see [[Package Manager]] and [[Debugging Generated Parsers]]. Generated C++ needs a C++17 compiler.
-
-## Generate from a checkout
+Install the current release using the platform installer from the repository README. Then install the standard library package and add the ISPA exports to your shell profile:
 
 ```sh
-ispa -l cpp -a LL tests/input/parser/basic/json.isc -o build/Parser
-clang++ -std=c++17 -I parser/stdlibs -I build \
-  parser/stdlibs/src/core.cpp build/Parser.cpp examples/main.cpp -o build/json-example
-build/json-example --file sample.json
+ispa-pkg install std
+ispa-pkg --export-permanent
 ```
 
-`examples/main.cpp` creates `Parser::Lexer` and `Parser::Parser`, tokenizes input, and calls `parse(lexer)`. Keep the input buffer alive while using nodes that point into it. For an installed package, [[Package Manager]] explains exported target paths.
+Open a new shell. The installed shell helper loads the target include paths and library settings. Run `ispa-pkg --export` in that shell to refresh the exports after installing or updating packages. The export creates `ISPA_TARGETS_CMAKE`, which points to a CMake file defining `ISPA::Targets`.
 
-For Python output:
+## Generate a small C++ parser
+
+Create `grammar.isc`:
+
+```isc
+module main -> demo;
+
+NUMBER: @ [0-9]+ {@};
+main: @ NUMBER {@};
+```
+
+Generate the parser:
 
 ```sh
-ispa -l python -a LL --no-incremental \
-  tests/input/parser/basic/json.isc -o build/Parser
-PYTHONPATH=build:parser/stdlibs/target python3 -c 'import Parser; print(Parser.Parser().parse("null"))'
+ispa -l cpp -a LL grammar.isc -o generated/Parser
 ```
 
-Set `PYTHONPATH` to the generated module and installed `ispatarget/python` directory when using a package install.
+Create `main.cpp`:
 
-## Build the generator yourself
+```cpp
+#include <Parser.h>
 
-The generator requires CMake **4.0 or newer**, C++23, and dependencies in `vcpkg.json`. Linux builds use Clang with libc++; Windows builds use MSVC. GCC is not a supported generator toolchain. See [[Contributing and Building]].
+int main() {
+    Parser::Parser parser;
+    auto& tree = parser.parse("123");
+    (void)tree;
+}
+```
+
+Create `CMakeLists.txt`:
+
+```cmake
+cmake_minimum_required(VERSION 5.0)
+project(demo LANGUAGES CXX)
+include("$ENV{ISPA_TARGETS_CMAKE}")
+add_executable(demo main.cpp generated/Parser.cpp)
+target_link_libraries(demo PRIVATE ISPA::Targets)
+```
+
+Configure and build:
+
+```sh
+cmake -S . -B build
+cmake --build build
+./build/demo
+```
+
+`ISPA::Targets` supplies installed headers and runtime libraries through the generated package manifest, so the application does not need source-tree include paths or hand-written link flags. The same exports provide `PYTHONPATH` for Python target runtimes.
+
+## Generate Python output
+
+Use the same grammar with the Python emitter:
+
+```sh
+ispa -l python -a LL --no-incremental grammar.isc -o generated/Parser
+PYTHONPATH=generated:$PYTHONPATH python3 -c 'import Parser; print(Parser.Parser().parse("123"))'
+```
+
+The package export places the installed `ispa_std` runtime on `PYTHONPATH`. See [[Package Manager]] for package roots, catalogs, and shell export behavior.

@@ -1,6 +1,6 @@
 # Algorithms and Limitations
 
-ISPA uses loadable algorithm plugins. `LL` is the default and the broadest working path. `LR` (`LR0`) and `LALR` (`LR1`) share the grammar and AST type generator, but have narrower semantics. `LR(*)` has a plugin interface and currently rejects builds.
+ISPA uses loadable algorithm plugins. **LL is the production parser target** and the recommended choice for real grammars. It is actively growing, and its feature set and diagnostics continue to improve. `LR` (`LR0`) and `LALR` (`LR1`) are less capable for now: they share grammar and AST type generation, but support fewer grammar features and remain experimental. `LR(*)` has a plugin interface and currently rejects builds.
 
 | Capability | LL | LR / LALR |
 |---|---|---|

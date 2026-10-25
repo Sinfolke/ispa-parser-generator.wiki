@@ -1,6 +1,6 @@
 # Contributing and Building
 
-The generator is a C++23 project. Generated C++ targets C++17. The top-level `CMakeLists.txt` requires **CMake 4.0 or newer**. Dependencies are declared in `vcpkg.json`. Linux builds use Clang with libc++; Windows builds use MSVC. GCC generator builds are not supported.
+The generator is a C++23 project. Generated C++ targets C++17. The top-level `CMakeLists.txt` requires **CMake 5.0 or newer**; lower CMake versions cannot compile the project. Dependencies are declared in `vcpkg.json`. Linux builds use Clang with libc++; Windows builds use MSVC. GCC generator builds are not supported.
 
 ## Linux
 
