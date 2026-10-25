@@ -30,7 +30,7 @@ Now there are two `@`s. Each one captures a piece, and the `@{decimal, floating}
 
 These names end up as the field names of the AST node ISPA generates for the token, so they're worth choosing well.
 
-<!-- TODO(author): confirm that names map to @s in order of appearance. -->
+Named captures follow the order of their `@` captures in that production.
 
 ## Step 3: a rule
 

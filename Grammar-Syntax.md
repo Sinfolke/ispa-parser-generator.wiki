@@ -58,7 +58,7 @@ A regular (non-advanced) rule can, in turn, contain more rules inside it. These 
 
 Nesting is handy for things like precedence levels, where every level is a small rule that belongs to one parent. See the full `expr` example in [[Your First Grammar]].
 
-<!-- TODO(author): explain what makes a rule "advanced" and what advanced rules are used for (README mentions them for context-sensitive lexing). -->
+Advanced rules use braces and executable clauses. For example, `COMMENT { match '#' [^\n\0]*; ctx.skip() }` recognizes a comment and tells the lexer to discard it. See `examples/yaml/grammar.isc` for indentation handling with `ctx.emit`, shared state, and `ctx.error`. The embedded action language is a supported Python subset, not arbitrary Python.
 
 ## Operators you've already seen
 
@@ -74,9 +74,9 @@ Nesting is handy for things like precedence levels, where every level is a small
 
 Grammars can include Python-style pseudocode for semantic actions. This is what makes context-sensitive lexing possible.
 
-> 🚧 Advanced rules and Python pseudocode aren't supported yet when you generate an **LR-family** parser (`LR(0)`, `LR(1)`, `LALR`, `LR(*)`).
+> 🚧 LR/LALR accept advanced rules containing ordinary `match` clauses, but reject embedded Python actions and conditional matches. LR(*) currently rejects builds. See [[Algorithms and Limitations]].
 
-<!-- TODO(author): add syntax + a small example for semantic actions. -->
+For grammar modules, external parser imports, and standard library modules, see [[Modules and External Parsers]]. Counted repetition, modifiers, templates, and dynamic patterns are evolving features; the `concept/` documents describe proposals and should not be read as a promise that every form lowers to generated code.
 
 ## Fail blocks
 

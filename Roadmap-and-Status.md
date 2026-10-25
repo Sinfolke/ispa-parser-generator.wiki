@@ -1,33 +1,32 @@
 # Roadmap and Status
 
-Where ISPA is today, and where we're headed.
+Here's where ISPA is today. The implementation and tests move quickly, so use this page with [[Algorithms and Limitations]] and the repository's `docs/LR_STATUS.md`.
 
-## Today
-
-- ✅ Frontend and backend are implemented, and the executable builds on **Windows** and **Linux**
-- ✅ Generated output compiles and runs
-- ✅ **C++17** is the supported target
-- ✅ Lexer works and is under heavy testing
-- 🧪 **LL(k) parser** is mostly correct, but needs some changes and more tests
-- 🧪 **LR family** (LR(0), LR(1), LALR, LR(\*)) is generated, and conflicts are **disambiguated automatically at runtime**, so you don't write any state disambiguation yourself
-- 🧪 **Fail blocks** are limited (see [[Error Recovery]])
-- 🚧 `getErrors()` for lexer errors is not implemented yet
+| Feature | Current state |
+|---|---|
+| Generator | C++23; bootstrapped grammar parser, Python-subset parser, and dependency scanner |
+| Targets | C++17 and Python emitters |
+| Lexer | Tagged DFA with captures and advanced lexer actions |
+| LL | Main working parser path; automatic and grammar-directed diagnostics/recovery |
+| LR/LALR | Experimental recognition, left recursion, basic captures, structured missing-action errors |
+| LR(*) | Plugin exists but builds are unsupported |
+| External parser calls | LL with lazy tokenization; generated or prebuilt dependencies |
+| Debugging | `ispadbg` tracing, replay, and a Tkinter GUI |
+| Packages | `ispa-pkg` installs library grammars and target resources |
 
 ## Known gaps
 
-- **LR-family parsers** don't support **Python pseudocode (advanced rules)** yet, and don't have proper failure handling yet
-- Rules *inside* tokens aren't supported yet
-- GCC can't build ISPA yet, and Clang on Windows is untested
-- Some lexer capabilities depend on **Advanced Rules** to pass context-sensitive information onward
+- LR/LALR reject embedded Python actions, custom fail blocks, external rules, parameters, shared counters, and dynamic patterns. Their recovery and source spans are not equivalent to LL.
+- Dynamic regex syntax, including backreferences and counts derived from earlier captures, is parsed but not fully lowered to generated output.
+- Rules inside tokens remain planned.
+- Some LL features are still under testing. Recovered trees may have missing captures; inspect diagnostics before consuming them.
+- Generator builds depend on Clang/libc++ or MSVC; GCC is not supported yet.
 
-## Where we're going
+## On the roadmap
 
-- [ ] **PLL algorithm.** A custom Predictive LL algorithm that resolves left recursion in LL parsers while keeping the structural parity of LR parsers.
-- [ ] **More targets.** A **Python** emitter is next.
-- [ ] **Full LR stabilization.** Production-ready LR(1), LALR and LR(\*), including Python pseudocode (advanced rules) and proper failure handling.
-- [ ] **Grammar standard library.** Ready-made grammars for common formats (JSON, XML, math expressions, C-like statements).
-- [ ] Features described in the repository's `concept/` folder.
+- Stabilize LR/LALR semantics and recovery.
+- Complete dynamic lexer behavior and broader target parity.
+- Continue PLL and feature proposals under `concept/`.
+- Grow the grammar standard library.
 
-## Want to help?
-
-Try it, break it, and tell us what happened. Bug reports, questions and ideas are all welcome in [Issues](https://github.com/Sinfolke/ispa-parser-generator/issues) and [Discussions](https://github.com/Sinfolke/ispa-parser-generator/discussions). Thank you for being here. ❤️
+Try it and report a reproducible case in [Issues](https://github.com/Sinfolke/ispa-parser-generator/issues). ❤️

@@ -39,7 +39,7 @@ Each token carries source metadata such as its start position, line and column.
 
 ### Errors
 
-`getErrors()` isn't available yet. Right now it throws a "not implemented" error. Lexer error reporting is on the way.
+LL parser diagnostics are available through `getErrors()` and `getContextErrors()` after parsing, including after a parse throws. A new parse clears them. Lexer failures such as an unterminated string can still throw before parser recovery runs.
 
 ## Parser: `Parser_base<MainNode, Token>`
 
@@ -62,4 +62,4 @@ auto& tree = parser.parse(lexer);         // non-lazy: parses from a lexer's tok
 
 `parseFromTokens()` and `lazyParse()` are the bridge between the generator and the library. The generator implements them, so **don't override them** yourself.
 
-<!-- TODO(author): add a complete, compilable end-to-end example using real generated class names (Lexer/Parser), including how to print the AST. -->
+For an end-to-end C++ example, see `examples/main.cpp` in the repository and [[Getting Started]]. The generated namespace follows the output/module naming used by the grammar; inspect the generated header when using a custom output prefix. Recovered trees can have missing captures, so inspect diagnostics before consuming them.

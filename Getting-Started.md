@@ -1,76 +1,46 @@
 # Getting Started
 
-Let's get ISPA built and running. The build is a little picky about toolchains, so we'll go slowly.
+Let's get a parser running. 🙂
 
-## What you need
+## Install a release
 
-| | Ubuntu | Windows |
-|---|---|---|
-| Compiler | **Clang 20** with **libc++** (latest Ubuntu) | **MSVC** (`cl`) |
-| Build system | **CMake, exactly version 4.3.2** | **CMake, exactly version 4.3.2** |
-| Dependencies | [vcpkg](https://github.com/microsoft/vcpkg) | vcpkg |
+The release installers install for the current user. On Linux or macOS:
 
-> ⚠️ **GCC can't build ISPA yet.** Building with Clang on Windows hasn't been tested either. We know this is a limitation and we'd like to fix it.
-
-> ⚠️ CMake has to be that exact version, so check `cmake --version` first if the configure step fails.
-
-## Build on Ubuntu
-
-First, tell the build where your copy of the repository lives and which compiler to use. **Change `ISPA_SOURCE_DIR` to your own path.**
-
-```bash
-export ISPA_SOURCE_DIR=/path/to/ispa-parser-generator
-export CC=clang-20
-export CXX=clang++-20
-export CFLAGS="-stdlib=libc++"
-export CXXFLAGS="-stdlib=libc++"
-export LDFLAGS="-stdlib=libc++"
+```sh
+curl -fsSL https://raw.githubusercontent.com/Sinfolke/ispa-parser-generator/main/scripts/install.sh | sh
+ispa --help
 ```
 
-Then generate the build files:
+On Windows PowerShell:
 
-```bash
-cmake -B cmake-build-release \
-  -DCMAKE_BUILD_TYPE=Release \
-  -DCMAKE_TOOLCHAIN_FILE=~/vcpkg/scripts/buildsystems/vcpkg.cmake \
-  -DVCPKG_CHAINLOAD_TOOLCHAIN_FILE=$ISPA_SOURCE_DIR/cmake/toolchains/clang-libcpp.cmake \
-  -DVCPKG_TARGET_TRIPLET=x64-linux-libcxx \
-  -DVCPKG_OVERLAY_TRIPLETS=$ISPA_SOURCE_DIR/cmake/triplets
+```powershell
+irm https://raw.githubusercontent.com/Sinfolke/ispa-parser-generator/main/scripts/install.ps1 | iex
+ispa --help
 ```
 
-And build:
+The published archive must exist for your platform. The installers also provide `ispa-pkg` and `ispadbg`; see [[Package Manager]] and [[Debugging Generated Parsers]]. Generated C++ needs a C++17 compiler.
 
-```bash
-cmake --build cmake-build-release
+## Generate from a checkout
+
+```sh
+ispa -l cpp -a LL tests/input/parser/basic/json.isc -o build/Parser
+clang++ -std=c++17 -I parser/stdlibs -I build \
+  parser/stdlibs/src/core.cpp build/Parser.cpp examples/main.cpp -o build/json-example
+build/json-example --file sample.json
 ```
 
-## Build on Windows
+`examples/main.cpp` creates `Parser::Lexer` and `Parser::Parser`, tokenizes input, and calls `parse(lexer)`. Keep the input buffer alive while using nodes that point into it. For an installed package, [[Package Manager]] explains exported target paths.
 
-```bash
-cmake -B cmake-build-release -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_TOOLCHAIN_FILE="$VCPKG_INSTALLATION_ROOT/scripts/buildsystems/vcpkg.cmake"
+For Python output:
+
+```sh
+ispa -l python -a LL --no-incremental \
+  tests/input/parser/basic/json.isc -o build/Parser
+PYTHONPATH=build:parser/stdlibs/target python3 -c 'import Parser; print(Parser.Parser().parse("null"))'
 ```
 
-A few things that commonly need adjusting:
+Set `PYTHONPATH` to the generated module and installed `ispatarget/python` directory when using a package install.
 
-- Point `CMAKE_TOOLCHAIN_FILE` at your own vcpkg installation if the path above doesn't work.
-- You might need to set `CMAKE_CXX_COMPILER` to the path of `cl.exe`.
-- MSVC may need other environment variables configured (using a *Developer Command Prompt* usually takes care of this).
+## Build the generator yourself
 
-Then build with `cmake --build cmake-build-release`.
-
-## Your first run
-
-Once you have the executable, generating a parser looks like this:
-
-```bash
-ispa -d path/to/your/grammar/dir -l cpp -a LL -o generated/
-```
-
-<!-- TODO(author): confirm executable name, the value of -l for C++17, and whether grammar files are passed with -d or positionally. -->
-
-- `-d` points at the directory with your grammar files (it's scanned recursively)
-- `-l` picks the output language (required)
-- `-a` picks the parsing algorithm: `LL` gives you an LL(k) parser, and `LR(0)`, `LR(1)`, `LALR` and `LR(*)` give you the LR family. If you use Python pseudocode or fail blocks, **start with `LL`**, since the LR family doesn't support them yet
-- `-o` is where the generated files go
-
-Every option is covered in the [[Command Line Reference]]. When you're ready to write something, head to [[Your First Grammar]]. 🎉
+The generator requires CMake **4.0 or newer**, C++23, and dependencies in `vcpkg.json`. Linux builds use Clang with libc++; Windows builds use MSVC. GCC is not a supported generator toolchain. See [[Contributing and Building]].

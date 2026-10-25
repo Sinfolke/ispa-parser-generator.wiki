@@ -1,54 +1,29 @@
 # Command Line Reference
 
-Everything the ISPA executable understands. Only `-l` is required.
+The command takes options plus positional `.isc` files. `-l` is required unless you request the version.
 
+```sh
+ispa -l cpp -a LL --dir grammar entry.isc -o build/Parser
+ispa -l python -a LL --no-incremental grammar.isc -o build/Parser
 ```
-ispa [options]
-```
 
-## The essentials
+`-o` is an **output prefix**, so `build/Parser` produces files such as `build/Parser.h` and `build/Parser.cpp` for C++, or `build/Parser.py` for Python.
 
-| Option | What it does |
+| Option | Meaning |
 |---|---|
-| `-l`, `--lang <lang>` | **Required.** The language to generate. C++17 is the only target for now. Pass cpp into|
-| `-a`, `--algorithm <alg>` | Parsing algorithm: `LL` (generates an LL(k) parser), `LR(0)`, `LR(1)`, `LALR`, or `LR(*)`. LR-family parsers disambiguate automatically at runtime. |
-| `-d`, `--dir <dir...>` | Recursively scan a module source directory. Accepts one or more. |
-| `-o <dir>` | Directory where generated files are written. |
-| `-v`, `--version` | Print the version. |
+| `-l`, `--lang cpp\|python\|py` | Output language; required. `py` aliases `python`. |
+| `-a`, `--algorithm NAME` | Defaults to `LL`. Accepted spellings: `LL`, `LR`/`LR0`, `LALR`/`LR1`, `LR(*)`/`LR*`/`LR_STAR`. LR(*) currently rejects builds. |
+| `-d`, `--dir DIR [DIR ...]` | Recursively scan one or more module directories. |
+| `-o PREFIX` | Output prefix. |
+| `--incremental`, `--no-incremental` | File-per-production output or one combined output; combined is the default. |
+| `--dep NAME PREFIX` | Bind an external parser to `PREFIX.ispa-export`; repeat for more dependencies. |
+| `--no-dep` | Generate discovered external dependencies as separate parsers. |
+| `--auto-conflicts`, `--no-auto-conflicts` | Extra LR lookahead and deferred branching; enabled by default. |
+| `--lr-conflict-lookahead N` | LR lookahead budget, 1 through 8; default 3. |
+| `--debug-instrumentation`, `--no-debug-instrumentation` | Include or omit `ispadbg` checkpoints; included by default. |
+| `--debug`, `--logs` | Emit generator diagnostics/logs in `Logs`. |
+| `--nfa-debug`, `--no-nfa-debug` | Track TNFA debug provenance. |
+| `--dump [PART ...]`, `--ddall`, `--dd DIR`, `--dump-nfa-from-rule` | Internal dumps and their destination. |
+| `-v`, `--version` | Print version. |
 
-## Output layout
-
-| Option | What it does |
-|---|---|
-| `--incremental` / `--no-incremental` | Output a **file per production** instead of one big file. |
-
-## External parsers
-
-ISPA can hand part of the input to another ISPA-generated parser.
-
-| Option | What it does |
-|---|---|
-| `--dep NAME OUTPUT_PREFIX` | Use an external parser. Takes two values: its name and its output prefix. |
-| `--no-dep` | Generate external dependencies as **separate parsers** in the output directory. |
-
-## LR conflict handling
-
-| Option | What it does |
-|---|---|
-| `--auto-conflicts` / `--no-auto-conflicts` | Resolve LR conflicts with extra lookahead and deferred runtime branching. |
-| `--lr-conflict-lookahead <n>` | Max automatic compile-time LR lookahead before falling back to runtime (`1`..`8`). |
-
-> The LR family has no Python pseudocode (advanced rules) support and no proper failure handling yet. See [[Roadmap and Status]].
-
-## Debugging and dumping
-
-Mostly useful when you're working on ISPA itself, or chasing a stubborn bug.
-
-| Option | What it does |
-|---|---|
-| `--debug <...>` | Output debug logs into a `Logs` directory. |
-| `--nfa-debug` / `--no-nfa-debug` | Track debug provenance (TokenID / CharOrigin) inside the TNFA. |
-| `--dump [parts...]` | Dump certain parts of the program. |
-| `--ddall` | Dump everything. |
-| `--dd <dir>` | Directory to dump into. |
-| `--dump-nfa-from-rule` | Dump the NFA built from a rule. |
+The source of truth for flag spelling and defaults is `src/args.cpp` and `src/args.cppm`. See [[Modules and External Parsers]] for dependencies.

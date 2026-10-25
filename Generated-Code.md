@@ -89,4 +89,8 @@ static constexpr auto methods_str() {
 
 The base classes it builds on are covered in [[Runtime API]].
 
-<!-- TODO(author): add a short example showing a grammar next to its generated Types path, and confirm the exact namespace spelling for Types vs FlatTypes. -->
+## Python output
+
+`-l python -a LL -o build/Parser` writes `build/Parser.py`. Place its directory and the target runtime directory (`parser/stdlibs/target` in a checkout, or installed `ispatarget/python`) on `PYTHONPATH`. Create `Parser.Parser()` and call `parse(text)`. Python output uses the same grammar captures and AST shape, but its public class and runtime are Python modules rather than C++ headers and `core.cpp`.
+
+External dependencies stay as separate generated modules or C++ translation units; the host does not copy their production code. See [[Modules and External Parsers]].

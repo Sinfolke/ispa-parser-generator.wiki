@@ -11,7 +11,12 @@
 - [[Generated Code]]
 - [[Runtime API]]
 - [[Error Recovery]]
+- [[Modules and External Parsers]]
+- [[Algorithms and Limitations]]
 
-**Project**
+**Tools and project**
 
+- [[Package Manager]]
+- [[Debugging Generated Parsers]]
+- [[Contributing and Building]]
 - [[Roadmap and Status]]

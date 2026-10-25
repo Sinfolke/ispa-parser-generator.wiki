@@ -37,11 +37,11 @@ Step by step:
 
 Either way, parsing carries on, so you can report *several* mistakes in one run instead of just the first.
 
-<!-- TODO(author): explain where a fail block is attached (to a rule? a token?), the full ctx API, and the exact match / -> syntax with a second example. -->
+Other LL handlers use `ctx.retry` to try again after an edit and `ctx.sync_tokens("NEWLINE", "DEDENT")` to skip to a token boundary. `ctx.sync(...)` works at source level for foreign payloads. Synchronization is bounded by parser skip/error budgets and does not balance nested delimiters. See `parser/python/README.md` for a working recovery grammar and API details.
 
 ## What's not here yet
 
-- A public way to read lexer errors (`getErrors()` is not implemented yet)
-- A larger ctx toolbox for recovery
+- Recovery does not manufacture a valid value for a missing capture. Check `getErrors()` and `getContextErrors()` before using the returned tree.
+- Unterminated strings, invalid indentation, and some other lexer errors can still throw. Recovery may stop when its skip or error budget is exhausted.
 
 We're working on it. 💪
