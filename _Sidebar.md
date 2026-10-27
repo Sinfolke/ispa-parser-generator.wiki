@@ -7,6 +7,11 @@
 **Reference**
 
 - [[Grammar Syntax]]
+- [[Advanced Rules And Fail Blocks]]
+- [[Counted Repetition]]
+- [[Modifiers]]
+- [[Templates And Inheritance]]
+- [[Lexer Semantic Builder]]
 - [[Command Line Reference]]
 - [[Generated Code]]
 - [[Runtime API]]

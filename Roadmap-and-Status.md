@@ -17,7 +17,7 @@ Here's where ISPA is today. The implementation and tests move quickly, so use th
 ## Known gaps
 
 - LR/LALR reject embedded Python actions, custom fail blocks, external rules, parameters, shared counters, and dynamic patterns. Their recovery and source spans are not equivalent to LL.
-- Dynamic regex syntax, including backreferences and counts derived from earlier captures, is parsed but not fully lowered to generated output.
+- Dynamic pattern support and negative matching are implemented in the lexer; advanced actions and fail-block support remain backend-dependent (see [[Advanced Rules And Fail Blocks]]).
 - Rules inside tokens remain planned.
 - The production LL target is still growing. Recovered trees may have missing captures; inspect diagnostics before consuming them.
 - Generator builds depend on Clang/libc++ or MSVC; GCC is not supported yet.

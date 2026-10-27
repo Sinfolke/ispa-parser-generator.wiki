@@ -76,7 +76,7 @@ Grammars can include Python-style pseudocode for semantic actions. This is what 
 
 > 🚧 LR/LALR accept advanced rules containing ordinary `match` clauses, but reject embedded Python actions and conditional matches. LR(*) currently rejects builds. See [[Algorithms and Limitations]].
 
-For grammar modules, external parser imports, and standard library modules, see [[Modules and External Parsers]]. Counted repetition, modifiers, templates, and dynamic patterns are evolving features; the `concept/` documents describe proposals and should not be read as a promise that every form lowers to generated code.
+For grammar modules and external parser imports, see [[Modules and External Parsers]]. See [[Counted Repetition]], [[Modifiers]], [[Templates And Inheritance]], and [[Lexer Semantic Builder]] for their current syntax and behavior.
 
 ## Fail blocks
 
